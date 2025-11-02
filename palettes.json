@@ -1,0 +1,10 @@
+{
+  "default": [
+    "#ff6b61", "#ffb84d", "#ffd700", "#a0e0a0",
+    "#66b2ff", "#6a5acd", "#9966cc", "#c71585"
+  ],
+  "Ocean Drift": ["#013a63","#026a8b","#39a6bf","#7fd3d9","#cbeef2"],
+  "Sunset Bloom": ["#ff6b6b","#ff9a6b","#ffd36b","#ffef9a","#ffe0d6"],
+  "Glacial Melt": ["#0b3d91","#2a66d9","#68a7ff","#bcdcff","#eaf6ff"],
+  "Digital Embers": ["#2b2d42","#8d99ae","#ef233c","#fca311","#ff6b6b"]
+}

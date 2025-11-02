@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Crochet Wall Projection</title>
+
+    <!-- A-Frame (for 3D & camera feed) -->
+    <script src="https://aframe.io/releases/1.3.0/aframe.min.js"></script>
+    <!-- AR.js just for camera background -->
+    <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@master/aframe/build/aframe-ar.js"></script>
+
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: black;
+        font-family: "Inter", sans-serif;
+      }
+
+      #overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 100vh;
+        width: 100vw;
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.2), transparent);
+        z-index: 5;
+        pointer-events: none;
+      }
+
+      #loading {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        color: white;
+        z-index: 10;
+        font-size: 1rem;
+        letter-spacing: 0.5px;
+      }
+
+      #loading p {
+        font-size: 0.9rem;
+        color: #aaa;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="loading">
+      <h3>✨ Initializing Crochet Projection...</h3>
+      <p id="status">Waiting for camera permission...</p>
+    </div>
+
+    <div id="overlay"></div>
+
+    <a-scene
+      embedded
+      vr-mode-ui="enabled: false"
+      renderer="antialias: true; alpha: true;"
+      device-orientation-permission-ui="enabled: true"
+      arjs="sourceType: webcam; trackingMethod: best; debugUIEnabled: false;"
+    >
+      <a-assets>
+        <!-- load your crochet pattern -->
+        <img id="patternTexture" src="outputs/crochet_grid.png" crossorigin="anonymous" />
+      </a-assets>
+
+      <!-- ambient lighting -->
+      <a-light type="ambient" color="#ffffff" intensity="1.0"></a-light>
+      <a-light type="point" color="#fff5e0" position="0 3 2" intensity="0.8"></a-light>
+
+      <!-- crochet projection plane -->
+      <a-entity id="projection" position="0 1.2 -3">
+        <a-plane
+          id="crochetPlane"
+          width="2.4"
+          height="2.4"
+          rotation="0 0 0"
+          material="
+            src: #patternTexture;
+            opacity: 0.7;
+            transparent: true;
+            shader: flat;
+            side: double;
+            emissive: #ffffff;
+            emissiveIntensity: 0.2;
+          "
+          animation="property: material.opacity; from: 0; to: 0.7; dur: 2000; easing: easeInOutSine"
+          animation__float="property: position; dir: alternate; dur: 5000; loop: true; to: 0 1.25 -3"
+        ></a-plane>
+
+        <!-- add a faint glow behind it -->
+        <a-plane
+          width="2.5"
+          height="2.5"
+          rotation="0 0 0"
+          material="color: #ffffff; opacity: 0.08; transparent: true; shader: flat;"
+          position="0 0 -0.01"
+        ></a-plane>
+      </a-entity>
+
+      <!-- camera -->
+      <a-entity camera look-controls position="0 1.6 0"></a-entity>
+    </a-scene>
+
+    <script>
+      const statusText = document.getElementById("status");
+      const img = document.getElementById("patternTexture");
+      const loading = document.getElementById("loading");
+
+      img.onload = () => (statusText.textContent = "✅ Crochet pattern loaded!");
+      img.onerror = () =>
+        (statusText.textContent = "❌ Pattern missing! Check outputs/crochet_grid.png.");
+
+      document.querySelector("a-scene").addEventListener("loaded", () => {
+        setTimeout(() => {
+          loading.style.display = "none";
+        }, 1500);
+      });
+    </script>
+  </body>
+</html>

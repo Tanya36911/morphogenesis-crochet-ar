@@ -1,0 +1,59 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@300;400;500&display=swap');
+
+body {
+  background: #0a0e27;
+  color: #fafafa;
+  font-family: 'Inter', sans-serif;
+}
+
+h1, h2, h3 {
+  font-family: 'Space Grotesk', sans-serif !important;
+  font-weight: 700;
+}
+
+.stApp {
+  background: #0a0e27;
+}
+
+.stSlider > div > div > div > div {
+  background: linear-gradient(to right, #ff6b6b, #f9c74f, #90be6d);
+}
+
+.stButton > button {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 0.6rem 1.2rem;
+  font-weight: 600;
+}
+
+.color-palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.color-item {
+  text-align: center;
+}
+
+.color-swatch {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  border: 2px solid rgba(255,255,255,0.1);
+}
+
+.color-label {
+  font-size: 0.75rem;
+  color: #e0e7ff;
+  margin-top: 6px;
+}
+
+.color-hex {
+  font-size: 0.65rem;
+  color: #a5b4fc;
+  font-family: monospace;
+}

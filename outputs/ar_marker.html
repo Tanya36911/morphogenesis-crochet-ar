@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Morpho Marker AR</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+  <style>
+    body { margin:0; overflow:hidden; background:#000; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+    #info { position:absolute; top:10px; left:10px; color:#fff; background:rgba(0,0,0,.45); padding:10px 12px; border-radius:10px; z-index:10; line-height:1.35 }
+    .btn { display:inline-block; padding:8px 12px; border-radius:8px; background:#ffd166; color:#111; font-weight:700; text-decoration:none; margin-top:6px }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/aframe@1.5.0/dist/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ar.js@3.4.5/aframe/build/aframe-ar.js"></script>
+</head>
+<body>
+<div id="info">
+  Morphogenesis Crochet (Marker AR)
+  <div style="opacity:.85">Point the camera at a Hiro marker.</div>
+  <a class="btn" href="https://ar-js-org.github.io/AR.js-Docs/marker-training/examples/marker-examples/hiro.png" target="_blank">Get Hiro Marker</a>
+  <a class="btn" href="./crochet_grid.png" download>Texture</a>
+</div>
+<a-scene
+  vr-mode-ui="enabled: false"
+  embedded
+  renderer="colorManagement: true; physicallyCorrectLights: true"
+  arjs="sourceType: webcam; debugUIEnabled: false;"
+>
+  <a-entity light="type: hemisphere; intensity: 1.2" position="0 2 0"></a-entity>
+
+  <a-marker type="hiro">
+    <a-plane id="cloth"
+      position="0 0 0"
+      rotation="-90 0 0"
+      width="1.0" height="1.0"
+      material="src: ./crochet_grid.png; roughness: 0.9; metalness: 0.05; side: double">
+    </a-plane>
+  </a-marker>
+
+  <a-entity camera></a-entity>
+</a-scene>
+</body>
+</html>
