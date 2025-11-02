@@ -580,7 +580,7 @@ else:
     with col1:
         if not st.session_state.show_ar:
             st.subheader("Your Generated Pattern")
-            st.image(st.session_state.smooth_img, use_container_width=True)
+            st.image(st.session_state.smooth_img, width="stretch")
         else:
             st.subheader("AR View")
     
@@ -598,13 +598,27 @@ if generate:
 
     final_field = None
     
-    with col1:
-        for field in simulate_pattern_live(openness, stability, empathy, conscientiousness, spontaneity,
-                                           grid_size=256, steps=4000, seed=seed):
-            arr = (plt.cm.turbo(field)[:, :, :3] * 255).astype(np.uint8)
-            live.image(Image.fromarray(arr), width=720)
-            final_field = field
-            time.sleep(0.01)
+    # Create fresh placeholders for generation
+    gen_col1, gen_col2 = st.columns([2.3, 1.2])
+    
+    with gen_col1:
+        st.subheader("Live Pattern Evolution")
+        live_placeholder = st.empty()
+    
+    with gen_col2:
+        st.subheader("Crochet Grid")
+        crochet_placeholder = st.empty()
+        st.subheader("Yarn Palette")
+        pal_placeholder = st.empty()
+        st.subheader("Reflection")
+        reflect_placeholder = st.empty()
+    
+    for field in simulate_pattern_live(openness, stability, empathy, conscientiousness, spontaneity,
+                                       grid_size=256, steps=4000, seed=seed):
+        arr = (plt.cm.turbo(field)[:, :, :3] * 255).astype(np.uint8)
+        live_placeholder.image(Image.fromarray(arr), width=720)
+        final_field = field
+        time.sleep(0.01)
 
     smooth, crochet_img = finalize_pattern(
         final_field,
@@ -624,14 +638,14 @@ if generate:
     export_color_csv(crochet_img, csv_path)
 
     # Show results
-    crochet.image(crochet_img, caption="60×60 Crochet Grid", width=420)
+    crochet_placeholder.image(crochet_img, caption="60×60 Crochet Grid", width=420)
     
     # Palette display
     html = "<div class='color-palette'>"
     for i, c in enumerate(palette):
         html += f"<div class='color-item'><div class='color-swatch' style='background:{c};'></div><div class='color-label'>Color {i+1}</div><div class='color-hex'>{c.upper()}</div></div>"
     html += "</div>"
-    pal.markdown(html, unsafe_allow_html=True)
+    pal_placeholder.markdown(html, unsafe_allow_html=True)
 
     # Reflection
     entropy = compute_entropy(final_field)
@@ -643,7 +657,7 @@ if generate:
     - **Spontaneity** added chaos
     - **Stability** held structure
     """
-    reflect.markdown(reflection_text, unsafe_allow_html=True)
+    reflect_placeholder.markdown(reflection_text, unsafe_allow_html=True)
 
     # Store in session state
     st.session_state.smooth_img = smooth
