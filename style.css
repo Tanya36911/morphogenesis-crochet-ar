@@ -1,59 +1,514 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@300;400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;600;700&display=swap');
 
 body {
-  background: #0a0e27;
-  color: #fafafa;
-  font-family: 'Inter', sans-serif;
+  background: #0e0f14;
+  color: #ffffff;
+  font-family: "Neue Montreal", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 h1, h2, h3 {
-  font-family: 'Space Grotesk', sans-serif !important;
-  font-weight: 700;
+  font-family: "Bebas Neue", "Arial Narrow", sans-serif !important;
+  font-weight: 400;
+  letter-spacing: 0.01em;
 }
 
 .stApp {
-  background: #0a0e27;
+  background: #0e0f14;
 }
 
-.stSlider > div > div > div > div {
-  background: linear-gradient(to right, #ff6b6b, #f9c74f, #90be6d);
+[data-testid="stAppViewContainer"] > .main {
+  background: #0e0f14;
 }
 
-.stButton > button {
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  color: white;
+[data-testid="stSidebar"] {
+  background: #0a0b0f;
+  border-right: 0.5px solid rgba(255, 255, 255, 0.08);
+}
+
+[data-testid="stSidebar"] * {
+  color: #ffffff;
+}
+
+[data-testid="stSidebar"] .block-container {
+  padding-top: 1.25rem;
+}
+
+[data-testid="stSidebar"] .stMarkdown p {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+[data-testid="stSidebar"] .stSelectbox label,
+[data-testid="stSidebar"] .stNumberInput label,
+[data-testid="stSidebar"] .stSlider label {
+  color: rgba(255, 255, 255, 0.55) !important;
+  font-family: "Neue Montreal", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: 11px !important;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.sidebar-label,
+.eyebrow,
+.section-label {
+  text-transform: uppercase;
+  font-family: "Neue Montreal", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.sidebar-label {
+  color: rgba(255, 255, 255, 0.3) !important;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  margin-bottom: 0.4rem;
+}
+
+[data-testid="stSidebar"] h2 {
+  display: none;
+}
+
+.axis-header {
+  margin: 0.95rem 0 0.3rem;
+}
+
+.axis-result {
+  font-size: 11px;
+  font-weight: 500;
+  text-align: right;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+}
+
+.axis-result span {
+  font-size: 11px;
+  color: #ffffff;
+}
+
+.axis-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.3rem;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.55);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.axis-rule {
+  height: 0.5px;
+  margin-top: 0.9rem;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+[data-testid="stSidebar"] [data-testid="stSlider"] {
+  margin: 0.1rem 0 0.55rem;
+}
+
+[data-testid="stSidebar"] [data-baseweb="slider"] {
+  padding-top: 0.1rem;
+}
+
+[data-testid="stSidebar"] [data-testid="stTickBar"] {
+  display: none;
+}
+
+[data-testid="stSidebar"] [data-baseweb="slider"] > div > div {
+  background: rgba(255,255,255,0.12) !important;
+}
+
+[data-testid="stSidebar"] [role="slider"] {
+  background: rgba(255,255,255,0.85) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.hero-shell {
+  display: block;
+  padding: 0 0 1.4rem;
+  margin: 0.4rem 0 1.4rem;
+  background: transparent;
   border: none;
-  border-radius: 12px;
-  padding: 0.6rem 1.2rem;
-  font-weight: 600;
+  box-shadow: none;
+}
+
+.hero-copy h1 {
+  margin: 0;
+  font-size: clamp(48px, 8vw, 80px);
+  line-height: 0.9;
+  color: #ffffff;
+}
+
+.hero-lead {
+  max-width: 42rem;
+  margin: 0.85rem 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.eyebrow {
+  display: block !important;
+  color: rgba(255, 255, 255, 0.3) !important;
+  font-size: 10px !important;
+  letter-spacing: 0.2em;
+  margin-bottom: 0.65rem;
+}
+
+.hero-stats {
+  display: flex !important;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 1rem;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35) !important;
+}
+
+.stat-divider {
+  width: 0.5px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.section-label {
+  margin: 0 0 0.8rem;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.stButton > button,
+.stDownloadButton > button {
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 0.72rem 1.25rem;
+  font-weight: 500;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.stButton > button:hover,
+.stDownloadButton > button:hover {
+  border-color: #5b8fff;
+  background: rgba(91, 143, 255, 0.08);
+}
+
+.stButton > button[kind="primary"],
+.stDownloadButton > button[kind="primary"] {
+  background: #5b8fff;
+  border-color: #5b8fff;
+  color: #ffffff;
+}
+
+.stSelectbox > div > div,
+.stNumberInput input {
+  border-radius: 0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: #0e0f14 !important;
+}
+
+.stNumberInput input,
+.stTextInput input,
+.stTextArea textarea {
+  color: #ffffff !important;
+}
+
+.stAlert {
+  border-radius: 0;
+  background: rgba(91, 143, 255, 0.08);
+  border: 1px solid rgba(91, 143, 255, 0.18);
+}
+
+.reflection-shell {
+  padding: 0;
+  margin: 0;
+}
+
+.reflection-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.reflection-metric {
+  padding: 0 0 0.45rem;
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.08);
+}
+
+.reflection-label {
+  display: block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: rgba(255, 255, 255, 0.3);
+  margin-bottom: 0.3rem;
+}
+
+.reflection-grid strong {
+  font-size: 18px;
+  color: #ffffff;
+}
+
+.reflection-text {
+  margin: 0;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 14px;
 }
 
 .color-palette {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
-  gap: 0.6rem;
-  margin-top: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.25rem;
 }
 
 .color-item {
   text-align: center;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
 }
 
 .color-swatch {
   width: 100%;
   aspect-ratio: 1;
-  border-radius: 8px;
-  border: 2px solid rgba(255,255,255,0.1);
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
 }
 
 .color-label {
-  font-size: 0.75rem;
-  color: #e0e7ff;
-  margin-top: 6px;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.3);
+  margin-top: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
 }
 
 .color-hex {
-  font-size: 0.65rem;
-  color: #a5b4fc;
-  font-family: monospace;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.stImage img {
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.stMarkdown hr {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 900px) {
+  .hero-copy h1 {
+    font-size: 48px;
+  }
+
+  .hero-stats {
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+}
+
+/* Slider wrap — clips the blue number input boxes */
+.slider-wrap {
+    position: relative;
+    overflow: hidden;
+}
+
+.slider-wrap [data-baseweb="input"],
+.slider-wrap input[type="number"],
+.slider-wrap [data-testid="stNumberInput"],
+div[data-testid="stSlider"] [data-baseweb="input"] {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+    position: absolute !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+.slider-wrap [data-baseweb="slider"] {
+    padding: 0 4px !important;
+}
+
+.slider-wrap [role="slider"] {
+    background-color: rgba(255,255,255,0.85) !important;
+    border: none !important;
+    box-shadow: none !important;
+    width: 14px !important;
+    height: 14px !important;
+}
+
+.slider-wrap [data-baseweb="slider"] > div > div {
+    background-color: rgba(255,255,255,0.12) !important;
+    height: 2px !important;
+}
+
+.slider-wrap [data-baseweb="slider"] > div > div > div {
+    background-color: rgba(255,255,255,0.45) !important;
+}
+
+/* 1. Hide only the min/max number inputs at slider edges, keep the track */
+div[data-testid="stSlider"] input[type="number"] {
+    display: none !important;
+}
+
+/* Also target the text input wrapper next to sliders */
+div[data-testid="stSlider"] div[data-baseweb="input"] {
+    display: none !important;
+}
+
+/* Keep the track visible and style it */
+div[data-testid="stSlider"] div[data-baseweb="slider"] {
+    padding: 0 !important;
+}
+
+/* Style the slider thumb */
+div[data-testid="stSlider"] div[role="slider"] {
+    background-color: rgba(255,255,255,0.9) !important;
+    border-color: rgba(255,255,255,0.9) !important;
+    width: 16px !important;
+    height: 16px !important;
+}
+
+/* Track fill colour */
+div[data-testid="stSlider"] [data-baseweb="slider"] > div:first-child > div {
+    background-color: rgba(255,255,255,0.15) !important;
+}
+
+/* 2. Hide Deploy button and Streamlit toolbar chrome */
+[data-testid="stToolbar"],
+[data-testid="stDecoration"],
+[data-testid="stStatusWidget"],
+.stDeployButton,
+button[kind="header"] {
+    display: none !important;
+}
+
+/* 3. Slider accent — warm off-white instead of Streamlit blue */
+.stSlider [role="slider"] {
+    background-color: rgba(255,255,255,0.9) !important;
+    border-color: rgba(255,255,255,0.9) !important;
+}
+.stSlider [data-baseweb="slider"] div[role="progressbar"] {
+    background-color: rgba(255,255,255,0.2) !important;
+}
+.stSlider [data-baseweb="slider"] {
+    background-color: rgba(255,255,255,0.07) !important;
+}
+
+/* 4. Regular buttons — flat dark editorial style */
+.stButton > button {
+    background: transparent !important;
+    border: 0.5px solid rgba(255,255,255,0.18) !important;
+    color: rgba(255,255,255,0.65) !important;
+    border-radius: 2px !important;
+    font-size: 10px !important;
+    letter-spacing: 0.18em !important;
+    text-transform: uppercase !important;
+    padding: 12px 24px !important;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
+    box-shadow: none !important;
+}
+.stButton > button:hover {
+    background: rgba(255,255,255,0.05) !important;
+    border-color: rgba(255,255,255,0.35) !important;
+    color: rgba(255,255,255,0.9) !important;
+}
+.stButton > button[kind="primary"],
+.stButton > button:focus {
+    background: rgba(255,255,255,0.07) !important;
+    border-color: rgba(255,255,255,0.28) !important;
+    color: rgba(255,255,255,0.85) !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+/* 5. Download buttons — match regular buttons */
+.stDownloadButton > button {
+    background: transparent !important;
+    border: 0.5px solid rgba(255,255,255,0.18) !important;
+    color: rgba(255,255,255,0.55) !important;
+    border-radius: 2px !important;
+    font-size: 10px !important;
+    letter-spacing: 0.18em !important;
+    text-transform: uppercase !important;
+    padding: 10px 20px !important;
+    width: 100% !important;
+    transition: all 0.2s ease !important;
+    box-shadow: none !important;
+}
+.stDownloadButton > button:hover {
+    background: rgba(255,255,255,0.05) !important;
+    border-color: rgba(255,255,255,0.35) !important;
+    color: rgba(255,255,255,0.85) !important;
+}
+
+/* 6. Selectbox */
+.stSelectbox [data-baseweb="select"] {
+    background-color: rgba(255,255,255,0.04) !important;
+    border-color: rgba(255,255,255,0.12) !important;
+    border-radius: 2px !important;
+}
+.stSelectbox [data-baseweb="select"] div {
+    color: rgba(255,255,255,0.6) !important;
+    font-size: 11px !important;
+    letter-spacing: 0.08em !important;
+}
+.stSelectbox [data-baseweb="popover"] {
+    background-color: #0e0f14 !important;
+}
+
+/* 7. Number input for Seed */
+.stNumberInput input {
+    background-color: rgba(255,255,255,0.04) !important;
+    border-color: rgba(255,255,255,0.12) !important;
+    border-radius: 2px !important;
+    color: rgba(255,255,255,0.65) !important;
+    font-size: 12px !important;
+}
+.stNumberInput button {
+    background: rgba(255,255,255,0.06) !important;
+    border-color: rgba(255,255,255,0.12) !important;
+    color: rgba(255,255,255,0.5) !important;
+    border-radius: 2px !important;
+}
+
+/* 8. Remove red from Toggle 3D preview button */
+.stButton > button[data-testid*="toggle"],
+.stButton > button:has-text("Toggle") {
+    color: rgba(255,255,255,0.65) !important;
+}
+
+/* 9. Success message — dark theme */
+.stSuccess {
+    background-color: rgba(255,255,255,0.04) !important;
+    border: 0.5px solid rgba(255,255,255,0.12) !important;
+    border-radius: 2px !important;
+    color: rgba(255,255,255,0.6) !important;
+    font-size: 11px !important;
+    letter-spacing: 0.06em !important;
+}
+
+/* 10. Info message — dark theme */
+.stInfo {
+    background-color: rgba(255,255,255,0.03) !important;
+    border: 0.5px solid rgba(255,255,255,0.1) !important;
+    border-radius: 2px !important;
+    color: rgba(255,255,255,0.45) !important;
+    font-size: 11px !important;
+}
+
+/* 11. Subtle divider */
+hr {
+    border-color: rgba(255,255,255,0.07) !important;
+    margin: 32px 0 !important;
 }

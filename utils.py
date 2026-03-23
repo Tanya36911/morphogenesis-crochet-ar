@@ -19,16 +19,96 @@ def downscale_to_grid(img_path, grid_size=50, save_path=None):
         img.save(save_path)
     return img
 
+def _nearest_colour_name(r, g, b):
+    NAMES = [
+        ("black",    (0,   0,   0)),
+        ("charcoal", (55,  55,  65)),
+        ("grey",     (128, 128, 128)),
+        ("white",    (255, 255, 255)),
+        ("cream",    (240, 225, 190)),
+        ("brown",    (120, 70,  40)),
+        ("tan",      (180, 140, 100)),
+        ("crimson",  (160, 20,  50)),
+        ("red",      (200, 30,  30)),
+        ("scarlet",  (220, 50,  50)),
+        ("orange",   (230, 120, 20)),
+        ("amber",    (210, 160, 30)),
+        ("gold",     (200, 180, 40)),
+        ("yellow",   (240, 220, 30)),
+        ("lime",     (120, 200, 50)),
+        ("green",    (40,  160, 60)),
+        ("teal",     (30,  150, 140)),
+        ("cyan",     (30,  200, 220)),
+        ("sky",      (80,  160, 220)),
+        ("blue",     (40,  80,  200)),
+        ("navy",     (20,  30,  120)),
+        ("indigo",   (80,  50,  180)),
+        ("violet",   (150, 50,  200)),
+        ("purple",   (100, 30,  130)),
+        ("magenta",  (200, 40,  160)),
+        ("rose",     (220, 100, 140)),
+        ("pink",     (230, 160, 180)),
+    ]
+    best, best_d = NAMES[0][0], float('inf')
+    for name, (nr, ng, nb) in NAMES:
+        d = (r - nr) ** 2 + (g - ng) ** 2 + (b - nb) ** 2
+        if d < best_d:
+            best_d = d
+            best = name
+    return best
+
+
 def export_color_csv(grid_img, save_path):
-    # grid_img is now 420x420 → downscale to 60x60 first
     small = grid_img.resize((60, 60), Image.NEAREST)
     arr = np.array(small)
     h, w, _ = arr.shape
+
+    # Find unique colours and map each to a nearest human name
+    unique_colours = {}
+    for y in range(h):
+        for x in range(w):
+            r, g, b = int(arr[y, x, 0]), int(arr[y, x, 1]), int(arr[y, x, 2])
+            hex_val = f"#{r:02x}{g:02x}{b:02x}"
+            unique_colours[hex_val] = (r, g, b)
+
+    # Count how many palette entries share the same base name
+    base_name_counts = {}
+    for hex_val, (r, g, b) in unique_colours.items():
+        base = _nearest_colour_name(r, g, b)
+        base_name_counts[base] = base_name_counts.get(base, 0) + 1
+
+    # Assign names, adding "-2", "-3" suffix when two colours share a base
+    hex_to_name = {}
+    seen_bases = {}
+    for hex_val, (r, g, b) in unique_colours.items():
+        base = _nearest_colour_name(r, g, b)
+        if base_name_counts[base] > 1:
+            seen_bases[base] = seen_bases.get(base, 0) + 1
+            hex_to_name[hex_val] = f"{base}-{seen_bases[base]}"
+        else:
+            hex_to_name[hex_val] = base
+
+    # Write CSV: header row then one row per crochet row, run-length encoded
     with open(save_path, 'w', newline='') as f:
         writer = csv.writer(f)
+        writer.writerow(["Row", "Stitch sequence"])
         for y in range(h):
-            row = [f"#{arr[y,x,0]:02x}{arr[y,x,1]:02x}{arr[y,x,2]:02x}" for x in range(w)]
-            writer.writerow(row)
+            runs = []
+            current_hex = None
+            count = 0
+            for x in range(w):
+                r, g, b = int(arr[y, x, 0]), int(arr[y, x, 1]), int(arr[y, x, 2])
+                hex_val = f"#{r:02x}{g:02x}{b:02x}"
+                if hex_val == current_hex:
+                    count += 1
+                else:
+                    if current_hex is not None:
+                        runs.append(f"{count} {hex_to_name[current_hex]}")
+                    current_hex = hex_val
+                    count = 1
+            if current_hex is not None:
+                runs.append(f"{count} {hex_to_name[current_hex]}")
+            writer.writerow([f"Row {y + 1}", ", ".join(runs)])
 
 def write_ar_viewer_html(output_dir, texture_filename="pattern.png", title="Morpho AR Viewer"):
     """

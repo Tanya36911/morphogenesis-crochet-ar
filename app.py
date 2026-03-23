@@ -20,17 +20,151 @@ with open(os.path.join(BASE_DIR, "palettes.json"), "r") as f:
     PALETTES = json.load(f)
 
 st.set_page_config(page_title="Morphogenesis Crochet Pattern Generator", layout="wide")
+st.markdown(
+    """<style>
+    #MainMenu, header, footer, .stDeployButton {display: none;}
+    </style>""",
+    unsafe_allow_html=True,
+)
 with open(os.path.join(BASE_DIR, "style.css")) as f:
     st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
-st.title("Morphogenesis Crochet Pattern Generator")
-st.markdown("Generate your **personalized Turing patterns** based on your personality traits.")
+st.markdown(
+    """
+    <section class="hero-shell">
+        <div class="hero-copy">
+            <p class="eyebrow">Morphogenesis Studio</p>
+            <h1>Patterns that feel designed, not auto-filled.</h1>
+            <p class="hero-lead">
+                Tune a living reaction-diffusion field with five personality sliders, then turn the result into a crochet-ready grid with a deliberate yarn story.
+            </p>
+            <div class="hero-stats">
+                <span>Reaction-Diffusion</span>
+                <span class="stat-divider"></span>
+                <span>Big Five → Turing Parameters</span>
+            </div>
+        </div>
+    </section>
+    """,
+    unsafe_allow_html=True,
+)
 
 def img_to_base64(img):
     """Convert PIL Image to base64 string"""
     buffered = BytesIO()
     img.save(buffered, format="PNG")
     return base64.b64encode(buffered.getvalue()).decode()
+
+
+def build_palette_html(palette):
+    html = "<div class='color-palette'>"
+    for i, color in enumerate(palette, start=1):
+        html += (
+            "<div class='color-item'>"
+            f"<div class='color-swatch' style='background:{color};'></div>"
+            f"<div class='color-label'>Yarn {i:02d}</div>"
+            f"<div class='color-hex'>{color.upper()}</div>"
+            "</div>"
+        )
+    html += "</div>"
+    return html
+
+
+def build_reflection_html(openness, stability, empathy, conscientiousness, spontaneity, entropy):
+    complexity = int((openness + spontaneity) * 50)
+
+    traits = {
+        "openness": openness,
+        "stability": stability,
+        "empathy": empathy,
+        "conscientiousness": conscientiousness,
+        "spontaneity": spontaneity,
+    }
+    trait_descriptions = {
+        "openness": "complex branching structures across the surface",
+        "stability": "dense, smooth field gradients with minimal disruption",
+        "empathy": "soft colour bleeding at the edges of each zone",
+        "conscientiousness": "high-contrast, sharply defined region boundaries",
+        "spontaneity": "chaotic noise-driven variation throughout the field",
+    }
+
+    sorted_traits = sorted(traits.items(), key=lambda x: x[1], reverse=True)
+    first_name, first_val = sorted_traits[0]
+    second_name, second_val = sorted_traits[1]
+    first_desc = trait_descriptions[first_name]
+    second_desc = trait_descriptions[second_name]
+
+    if first_val > 0.6 and second_val > 0.6:
+        reflection_text = (
+            f"The dominant {first_name} produced {first_desc}, "
+            f"compounded by {second_name} introducing {second_desc}."
+        )
+    elif first_val > 0.6:
+        reflection_text = (
+            f"Strong {first_name} drove {first_desc}. "
+            f"{second_name.capitalize()} added a secondary texture of {second_desc}."
+        )
+    else:
+        reflection_text = (
+            f"Moderate {first_name} shaped {first_desc}, "
+            f"with {second_name} contributing {second_desc}."
+        )
+
+    return f"""
+    <div class="reflection-shell">
+        <div class="reflection-grid">
+            <div class="reflection-metric">
+                <span class="reflection-label">Complexity</span>
+                <strong>{complexity}%</strong>
+            </div>
+            <div class="reflection-metric">
+                <span class="reflection-label">Entropy</span>
+                <strong>{entropy:.3f}</strong>
+            </div>
+        </div>
+        <p class="reflection-text">{reflection_text}</p>
+    </div>
+    """
+
+
+def render_axis_header(value, left_label, right_label):
+    dominant_label = right_label if value >= 50 else left_label
+    dominant_score = value if value >= 50 else 100 - value
+    st.markdown(
+        f"""
+        <div class="axis-header">
+            <div class="axis-result"><span>{dominant_score}%</span> {dominant_label}</div>
+            <div class="axis-ends">
+                <span>{left_label}</span>
+                <span>{right_label}</span>
+            </div>
+            <div class="axis-rule"></div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_axis_slider(key, left_label, right_label, default=50):
+    current_value = st.session_state.get(key, default)
+    render_axis_header(current_value, left_label, right_label)
+    st.markdown('<div class="slider-wrap">', unsafe_allow_html=True)
+    value = st.slider(
+        f"{left_label} to {right_label}",
+        min_value=0,
+        max_value=100,
+        value=current_value,
+        key=key,
+        label_visibility="collapsed",
+        format="%d",
+    )
+    st.markdown('</div>', unsafe_allow_html=True)
+    return value / 100.0
+
+
+def render_section_label(text):
+    st.markdown(f"<p class='section-label'>{text}</p>", unsafe_allow_html=True)
+
 
 def create_ar_viewer(pattern_base64):
     """Create interactive AR viewer component with camera support"""
@@ -44,8 +178,10 @@ def create_ar_viewer(pattern_base64):
             body {{
                 margin: 0;
                 overflow: hidden;
-                background: #000;
-                font-family: 'Inter', -apple-system, sans-serif;
+                background:
+                    radial-gradient(circle at top, rgba(214, 155, 92, 0.18), transparent 35%),
+                    linear-gradient(180deg, #171411, #0d0b09 72%);
+                font-family: Georgia, 'Times New Roman', serif;
             }}
             #canvas-container {{
                 width: 100%;
@@ -75,11 +211,11 @@ def create_ar_viewer(pattern_base64):
                 right: 15px;
                 color: #fff;
                 z-index: 10;
-                background: rgba(0, 0, 0, 0.7);
+                background: rgba(22, 18, 14, 0.78);
                 backdrop-filter: blur(10px);
                 padding: 15px 20px;
-                border-radius: 12px;
-                border: 1px solid rgba(255, 255, 255, 0.2);
+                border-radius: 18px;
+                border: 1px solid rgba(234, 219, 201, 0.14);
                 pointer-events: none;
             }}
             #camera-status {{
@@ -87,9 +223,9 @@ def create_ar_viewer(pattern_base64):
                 top: 15px;
                 right: 15px;
                 z-index: 10;
-                background: rgba(0, 255, 0, 0.2);
-                border: 2px solid #00ff00;
-                color: #00ff00;
+                background: rgba(175, 224, 189, 0.18);
+                border: 1px solid #a6d7b2;
+                color: #dbf3e0;
                 padding: 8px 15px;
                 border-radius: 20px;
                 font-size: 0.85rem;
@@ -101,14 +237,12 @@ def create_ar_viewer(pattern_base64):
                 font-size: 1.1rem;
                 font-weight: 700;
                 margin-bottom: 5px;
-                background: linear-gradient(90deg, #ff6b6b, #f9c74f);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
+                color: #f3e7d6;
+                letter-spacing: 0.02em;
             }}
             #instructions {{
                 font-size: 0.85rem;
-                color: #a5b4fc;
+                color: #d2c6b6;
                 line-height: 1.4;
             }}
             .mode-toggle {{
@@ -117,15 +251,15 @@ def create_ar_viewer(pattern_base64):
                 left: 50%;
                 transform: translateX(-50%);
                 z-index: 10;
-                background: linear-gradient(135deg, #667eea, #764ba2);
-                border: none;
+                background: #e2c39b;
+                border: 1px solid rgba(0, 0, 0, 0.12);
                 padding: 14px 24px;
                 border-radius: 25px;
-                color: white;
+                color: #241a12;
                 font-weight: 600;
                 cursor: pointer;
                 pointer-events: auto;
-                box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+                box-shadow: 0 12px 40px rgba(0,0,0,0.24);
                 transition: transform 0.2s;
                 font-size: 1rem;
             }}
@@ -143,13 +277,13 @@ def create_ar_viewer(pattern_base64):
                 text-align: center;
                 color: #fff;
                 z-index: 15;
-                background: rgba(0, 0, 0, 0.8);
+                background: rgba(18, 15, 11, 0.86);
                 padding: 30px;
-                border-radius: 15px;
+                border-radius: 20px;
             }}
             .spinner {{
                 border: 3px solid rgba(255, 255, 255, 0.1);
-                border-top: 3px solid #ff6b6b;
+                border-top: 3px solid #e2c39b;
                 border-radius: 50%;
                 width: 40px;
                 height: 40px;
@@ -166,22 +300,22 @@ def create_ar_viewer(pattern_base64):
         <div id="canvas-container">
             <video id="video-background" autoplay playsinline style="display: none;"></video>
             
-            <div id="camera-status">📹 Camera Active</div>
+            <div id="camera-status">Camera active</div>
             
             <div class="loading" id="loading">
                 <div class="spinner"></div>
-                <div id="loading-text">Initializing AR...</div>
+                <div id="loading-text">Preparing the viewer...</div>
             </div>
             
             <div id="overlay" style="display: none;">
-                <div id="title">✨ Your Crochet Pattern in AR</div>
+                <div id="title">Crochet field viewer</div>
                 <div id="instructions">
-                    📱 Move device to explore • 🖐️ Tap/click to ripple
+                    Move your device to explore. Tap or click the textile to send a ripple through it.
                 </div>
             </div>
             
             <button class="mode-toggle" id="mode-toggle" style="display: none;">
-                📷 Enable Camera
+                Enable camera
             </button>
         </div>
 
@@ -238,9 +372,9 @@ def create_ar_viewer(pattern_base64):
                     document.getElementById('loading').style.display = 'none';
                     
                     // Update button
-                    document.getElementById('mode-toggle').textContent = '📷 Disable Camera';
-                    document.getElementById('instructions').innerHTML = 
-                        '📱 Move device to explore • 🖐️ Tap to ripple';
+                        document.getElementById('mode-toggle').textContent = 'Disable camera';
+                        document.getElementById('instructions').innerHTML = 
+                        'Move your device to explore. Tap the textile to send a ripple through it.';
                     
                     // CRITICAL: Make renderer background transparent
                     renderer.setClearColor(0x000000, 0);
@@ -279,11 +413,11 @@ def create_ar_viewer(pattern_base64):
                     // Hide camera status
                     document.getElementById('camera-status').style.display = 'none';
                     
-                    document.getElementById('mode-toggle').textContent = '📷 Enable Camera';
+                    document.getElementById('mode-toggle').textContent = 'Enable camera';
                     document.getElementById('instructions').innerHTML = 
-                        '🖱️ Drag to rotate • 🖐️ Tap/click to ripple';
+                        'Drag to rotate the surface. Tap or click to send a ripple through it.';
                     
-                    renderer.setClearColor(0x0a0e27, 1);
+                    renderer.setClearColor(0x171411, 1);
                     window.removeEventListener('deviceorientation', handleOrientation);
                 }}
             }}
@@ -311,7 +445,7 @@ def create_ar_viewer(pattern_base64):
                 }});
                 renderer.setSize(window.innerWidth, window.innerHeight);
                 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-                renderer.setClearColor(0x0a0e27, 1);
+                renderer.setClearColor(0x171411, 1);
                 renderer.domElement.style.position = 'fixed';
                 renderer.domElement.style.top = '0';
                 renderer.domElement.style.left = '0';
@@ -354,7 +488,7 @@ def create_ar_viewer(pattern_base64):
                     roughness: 0.65,
                     side: THREE.DoubleSide,
                     emissive: 0xffffff,
-                    emissiveIntensity: 0.3,
+                    emissiveIntensity: 0.18,
                     transparent: false,
                     opacity: 1.0
                 }});
@@ -365,9 +499,9 @@ def create_ar_viewer(pattern_base64):
                 // Add glow background
                 const glowGeometry = new THREE.PlaneGeometry(2.2, 2.2);
                 const glowMaterial = new THREE.MeshBasicMaterial({{
-                    color: 0xff6b6b,
+                    color: 0xd09b64,
                     transparent: true,
-                    opacity: 0.15,
+                    opacity: 0.11,
                     side: THREE.DoubleSide
                 }});
                 const glow = new THREE.Mesh(glowGeometry, glowMaterial);
@@ -388,7 +522,7 @@ def create_ar_viewer(pattern_base64):
                     color: 0xffffff,
                     size: 0.05,
                     transparent: true,
-                    opacity: 0.6
+                    opacity: 0.28
                 }});
                 
                 const particles = new THREE.Points(particleGeometry, particleMaterial);
@@ -545,33 +679,35 @@ if 'pattern_generated' not in st.session_state:
 
 # Sidebar
 with st.sidebar:
-    st.header("Personality Traits")
-    openness = st.slider("Openness", 0.0, 1.0, 0.5, help="Creativity and novelty-seeking")
-    stability = st.slider("Stability", 0.0, 1.0, 0.5, help="Emotional regulation")
-    empathy = st.slider("Empathy", 0.0, 1.0, 0.5, help="Connection and compassion")
-    conscientiousness = st.slider("Conscientiousness", 0.0, 1.0, 0.5, help="Organization and discipline")
-    spontaneity = st.slider("Spontaneity", 0.0, 1.0, 0.5, help="Impulsiveness and chaos")
+    st.markdown("<p class='sidebar-label'>Pattern Inputs</p>", unsafe_allow_html=True)
+    st.header("Type Mix")
+    openness = render_axis_slider("axis_extraversion", "Extraverted", "Introverted", 50)
+    stability = render_axis_slider("axis_sensing", "Intuitive", "Observant", 50)
+    empathy = render_axis_slider("axis_feeling", "Thinking", "Feeling", 50)
+    conscientiousness = render_axis_slider("axis_judging", "Judging", "Prospecting", 50)
+    spontaneity = render_axis_slider("axis_identity", "Assertive", "Turbulent", 50)
 
     st.markdown("---")
-    palette_choice = st.selectbox("Palette", list(PALETTES.keys()))
-    num_colors = st.slider("Yarn Colors", 3, 12, 6)
+    st.markdown("<p class='sidebar-label'>Material Direction</p>", unsafe_allow_html=True)
+    palette_choice = st.selectbox("Palette family", list(PALETTES.keys()))
+    num_colors = st.slider("Yarn colors", 3, 12, 6)
     seed = st.number_input("Seed", 1, 999999, random.randint(1,99999))
-    generate = st.button("🎨 Generate Pattern", type="primary", width="stretch")
+    generate = st.button("Generate pattern study", type="primary", use_container_width=True)
 
 # Main layout
 if not st.session_state.pattern_generated:
     col1, col2 = st.columns([2.3, 1.2])
     
     with col1:
-        st.subheader("Live Pattern Evolution")
+        render_section_label("Field Evolution")
         live = st.empty()
     
     with col2:
-        st.subheader("Crochet Grid")
+        render_section_label("Crochet Translation")
         crochet = st.empty()
-        st.subheader("Yarn Palette")
+        render_section_label("Yarn Palette")
         pal = st.empty()
-        st.subheader("Reflection")
+        render_section_label("Pattern Reading")
         reflect = st.empty()
 else:
     # After generation, show AR toggle
@@ -579,17 +715,17 @@ else:
     
     with col1:
         if not st.session_state.show_ar:
-            st.subheader("Your Generated Pattern")
-            st.image(st.session_state.smooth_img, width="stretch")
+            render_section_label("Final Surface")
+            st.image(st.session_state.smooth_img, use_column_width=True)
         else:
-            st.subheader("AR View")
+            render_section_label("Spatial Viewer")
     
     with col2:
-        st.subheader("Crochet Grid")
+        render_section_label("Crochet Translation")
         st.image(st.session_state.crochet_img, caption="60×60 Crochet Grid", width=420)
-        st.subheader("Yarn Palette")
+        render_section_label("Yarn Palette")
         st.markdown(st.session_state.palette_html, unsafe_allow_html=True)
-        st.subheader("Reflection")
+        render_section_label("Pattern Reading")
         st.markdown(st.session_state.reflection, unsafe_allow_html=True)
 
 if generate:
@@ -602,21 +738,21 @@ if generate:
     gen_col1, gen_col2 = st.columns([2.3, 1.2])
     
     with gen_col1:
-        st.subheader("Live Pattern Evolution")
+        render_section_label("Field Evolution")
         live_placeholder = st.empty()
     
     with gen_col2:
-        st.subheader("Crochet Grid")
+        render_section_label("Crochet Translation")
         crochet_placeholder = st.empty()
-        st.subheader("Yarn Palette")
+        render_section_label("Yarn Palette")
         pal_placeholder = st.empty()
-        st.subheader("Reflection")
+        render_section_label("Pattern Reading")
         reflect_placeholder = st.empty()
     
     for field in simulate_pattern_live(openness, stability, empathy, conscientiousness, spontaneity,
                                        grid_size=256, steps=4000, seed=seed):
-        arr = (plt.cm.turbo(field)[:, :, :3] * 255).astype(np.uint8)
-        live_placeholder.image(Image.fromarray(arr), width=720)
+        arr = (plt.cm.magma(field)[:, :, :3] * 255).astype(np.uint8)
+        live_placeholder.image(Image.fromarray(arr), use_column_width=True)
         final_field = field
         time.sleep(0.01)
 
@@ -641,22 +777,19 @@ if generate:
     crochet_placeholder.image(crochet_img, caption="60×60 Crochet Grid", width=420)
     
     # Palette display
-    html = "<div class='color-palette'>"
-    for i, c in enumerate(palette):
-        html += f"<div class='color-item'><div class='color-swatch' style='background:{c};'></div><div class='color-label'>Color {i+1}</div><div class='color-hex'>{c.upper()}</div></div>"
-    html += "</div>"
+    html = build_palette_html(palette)
     pal_placeholder.markdown(html, unsafe_allow_html=True)
 
     # Reflection
     entropy = compute_entropy(final_field)
-    reflection_text = f"""
-    ### Your Pattern DNA
-    - **Complexity:** {int((openness + spontaneity)*50)}%
-    - **Entropy:** {entropy:.3f} (visual richness)
-    - **Openness** shaped branching
-    - **Spontaneity** added chaos
-    - **Stability** held structure
-    """
+    reflection_text = build_reflection_html(
+        openness,
+        stability,
+        empathy,
+        conscientiousness,
+        spontaneity,
+        entropy,
+    )
     reflect_placeholder.markdown(reflection_text, unsafe_allow_html=True)
 
     # Store in session state
@@ -667,7 +800,7 @@ if generate:
     st.session_state.pattern_generated = True
     st.session_state.csv_path = csv_path
 
-    st.success("✅ Pattern generated! Download the AR viewer below to use camera.")
+    st.success("Pattern study generated. You can preview it in 3D or download the standalone viewer for camera mode.")
     st.rerun()
 
     # AR and download section (only show after generation)
@@ -682,17 +815,17 @@ if st.session_state.pattern_generated:
     
     with col_ar1:
         st.download_button(
-            "📱 Download AR Viewer (Open in New Tab)",
+            "Download standalone viewer",
             ar_html.encode('utf-8'),
             "my_crochet_ar.html",
             "text/html",
-            width="stretch",
+            use_container_width=True,
             type="primary"
         )
-        st.caption("⬆️ **For camera AR:** Download and open in Safari")
+        st.caption("For camera access, open the downloaded file in Safari on your phone.")
     
     with col_ar2:
-        if st.button("🔄 Generate New Pattern", width="stretch"):
+        if st.button("Start a new study", use_container_width=True):
             st.session_state.pattern_generated = False
             st.session_state.show_ar = False
             st.rerun()
@@ -700,36 +833,37 @@ if st.session_state.pattern_generated:
     # Toggle for embedded preview (no camera)
     col_preview1, col_preview2 = st.columns([1, 1])
     with col_preview1:
-        if st.button("👁️ Preview 3D (No Camera)", width="stretch"):
+        if st.button("Toggle 3D preview", use_container_width=True):
             st.session_state.show_ar = not st.session_state.show_ar
             st.rerun()
     
     # Show AR viewer if toggled (3D preview only)
     if st.session_state.show_ar:
-        st.info("📷 **Note:** Camera doesn't work in embedded view. Download the AR HTML above and open in Safari for full camera AR!")
+        st.info("The embedded view is a desktop-friendly preview. Camera mode is only available in the downloaded viewer.")
         components.html(ar_html, height=600, scrolling=False)
     
     # Downloads
     st.markdown("---")
-    st.subheader("📥 Download Your Pattern")
+    render_section_label("Exports")
     
     col_d1, col_d2, col_d3 = st.columns(3)
     with col_d1:
         with open(os.path.join(OUTPUT_DIR, "pattern.png"), "rb") as f:
-            st.download_button("🎨 Pattern PNG", f, "pattern.png", width="stretch")
+            st.download_button("Surface PNG", f, "pattern.png", use_container_width=True)
     with col_d2:
         with open(os.path.join(OUTPUT_DIR, "crochet_grid.png"), "rb") as f:
-            st.download_button("🧶 Crochet Grid", f, "crochet.png", width="stretch")
+            st.download_button("Crochet grid", f, "crochet.png", use_container_width=True)
     with col_d3:
         with open(st.session_state.csv_path, "rb") as f:
-            st.download_button("📊 Stitch CSV", f, "stitches.csv", width="stretch")
+            st.download_button("Stitch CSV", f, "stitches.csv", use_container_width=True)
 
 # Info section
 st.sidebar.markdown("---")
-st.sidebar.header("About")
+st.sidebar.markdown("<p class='sidebar-label'>About</p>", unsafe_allow_html=True)
+st.sidebar.header("Project Notes")
 st.sidebar.markdown("""
-Generate unique crochet patterns using reaction-diffusion equations. 
-Your personality traits control the mathematical parameters.
+Generate crochet-oriented surface studies from reaction-diffusion equations.
+The trait sliders shift the simulation parameters, then the final field is reduced into a stitch grid and yarn palette.
 
-**Made with:** Python, Streamlit, Three.js
+Built with Python, Streamlit, and Three.js.
 """)

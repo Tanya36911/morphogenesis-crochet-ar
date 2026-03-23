@@ -118,7 +118,7 @@ def finalize_pattern(field, num_colors=8, contrast=1.2, brightness=1.0, palette=
         field = (field - field.min()) / (field.max() - field.min())
 
     # Smooth pattern
-    img_arr = (plt.cm.turbo(field)[:, :, :3] * 255).astype(np.uint8)
+    img_arr = (plt.cm.magma(field)[:, :, :3] * 255).astype(np.uint8)
     img = Image.fromarray(img_arr)
     img = ImageEnhance.Contrast(img).enhance(contrast * 1.2)  # Boost contrast for distinctness
     img = ImageEnhance.Brightness(img).enhance(brightness)
@@ -134,7 +134,7 @@ def finalize_pattern(field, num_colors=8, contrast=1.2, brightness=1.0, palette=
         colors = [tuple(int(h[i:i+2], 16) for i in (1,3,5)) for h in palette[:num_colors]]
     else:
         colors = [(int(c[0]*255), int(c[1]*255), int(c[2]*255)) 
-                  for c in plt.cm.turbo(np.linspace(0,1,num_colors))[:, :3]]
+                  for c in plt.cm.magma(np.linspace(0,1,num_colors))[:, :3]]
 
     orig_h, orig_w = field.shape
     for y in range(grid_size):
